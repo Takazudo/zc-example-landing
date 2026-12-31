@@ -25,9 +25,48 @@ const open = async (page, path) => {
 };
 const capture = async (page, state) => {
   const name = page.viewportSize().width + "-" + state;
+  // The placement message comes from a later preview update. A required
+  // field warning alone can still belong to the preceding edit.
+  if (state === "empty-title" || state === "long-title") {
+    const notice = page.locator(".cms-edit-notes");
+    const target = state === "empty-title" ? "〈Title〉" : "A long title for the next policy";
+    await expect(notice).toContainText("Moves from Privacy · Section to " + target, {
+      timeout: 10000,
+    });
+  }
+  if (state === "new") {
+    await expect(page.locator(".cms-edit-notes")).toContainText(
+      "It shows on the site once its required fields are filled in.",
+      { timeout: 10000 },
+    );
+  }
+  if (state === "saved") {
+    await expect(page.locator(".cms-save-hint")).toHaveText("Draft saved");
+    await expect(page.locator(".cms-toast")).toHaveText("Draft saved");
+  }
+  if (state === "review") {
+    const review = page.getByRole("dialog", { name: "Publish", exact: true });
+    await expect(review.getByText("1 entry changes in the published content.", { exact: true })).toBeVisible();
+  }
   const images = await readyImages(page, receipts.get(page), {
     preview: state.startsWith("preview-"),
   });
+  // A visible dialog can still be sliding into place. Observe consecutive
+  // paint frames so that a follow-up transition also resets the wait.
+  const frames = await page.evaluateHandle(() => ({ settled: 0 }));
+  try {
+    await page.waitForFunction((counter) => {
+      const moving = document.getAnimations().some((animation) =>
+        (animation.pending || animation.playState === "running") &&
+        Number.isFinite(animation.effect?.getComputedTiming().endTime),
+      );
+      if (moving || document.fonts.status !== "loaded") counter.settled = 0;
+      else counter.settled++;
+      return counter.settled >= 2;
+    }, frames, { polling: "raf", timeout: 5000 });
+  } finally {
+    await frames.dispose();
+  }
   await page.screenshot({ path: output + "/" + name + ".png" });
   const measured = await page.evaluate(() => ({
     viewport: [innerWidth, innerHeight],
