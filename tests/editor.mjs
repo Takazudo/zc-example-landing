@@ -44,6 +44,10 @@ const capture = async (page, state) => {
     await expect(page.locator(".cms-save-hint")).toHaveText("Draft saved");
     await expect(page.locator(".cms-toast")).toHaveText("Draft saved");
   }
+  if (state === "drafts") {
+    // The preceding confirmation is transient even behind the dialog.
+    await expect(page.locator(".cms-toast")).toBeEmpty({ timeout: 5000 });
+  }
   if (state === "review") {
     const review = page.getByRole("dialog", { name: "Publish", exact: true });
     await expect(review.getByText("1 entry changes in the published content.", { exact: true })).toBeVisible();
