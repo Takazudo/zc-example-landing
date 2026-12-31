@@ -40,6 +40,10 @@ const capture = async (page, state) => {
       { timeout: 10000 },
     );
   }
+  if (state === "new" || state === "empty-title") {
+    const toolbar = page.getByRole("toolbar", { name: "Format Markdown" });
+    await expect(toolbar.getByRole("button", { name: "Bold", exact: true })).toBeEnabled();
+  }
   if (state === "saved") {
     await expect(page.locator(".cms-save-hint")).toHaveText("Draft saved");
     await expect(page.locator(".cms-toast")).toHaveText("Draft saved");
