@@ -128,7 +128,7 @@ async function exercise(width) {
     };
     page = await make(cookie);
     await open(page, "/content");
-    await page.getByText("Feature cards", {exact:true}).first().waitFor();
+    await page.getByText("Feature cards", {exact:true}).filter({ visible: true }).first().waitFor();
     if (width === 390)
       await page.getByRole("button", { name: "Open preview" }).click();
     for (const colorScheme of ["dark", "light"]) {
