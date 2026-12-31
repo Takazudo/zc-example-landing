@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { canonicalSerialize } from "zudo-composer/hosted-content";
+import { openExistingD1HostedStorage } from "zudo-composer/hosted-content/d1";
+import {
+  HOSTED_AUTHORING_DOMAINS,
+  createD1HostedAuthoringStore,
+  hostedProviderFromContentRecords,
+} from "zudo-composer/hosted-authoring/server";
 import { runtime, origin, base, temp, login } from "./runtime.mjs";
 import { describeSeed } from "../dist/initialize.mjs";
 import seed from "../seed-manifest.json" with { type: "json" };
@@ -114,14 +122,54 @@ try {
   );
   const review = await call("/publish/plan", {});
   assert.equal(review.counts.changed, 1);
-  assert.equal(
-    (await call("/publish/apply", { digest: review.digest })).status,
-    "applied",
+  // Prove the candidate from independent, synthetic store reads. The plan
+  // carries field names and digests, not the full before/after values.
+  const hash = (data) =>
+    createHash("sha256").update(canonicalSerialize(data)).digest("hex");
+  const storage = await openExistingD1HostedStorage(app.env.CONTENT_DB);
+  const before = await storage.readHead();
+  const workspace = createD1HostedAuthoringStore(app.env.AUTHORING_DB, {
+    domains: [...HOSTED_AUTHORING_DOMAINS, "installation"],
+  });
+  const [baseline] = before.baselineProviders;
+  const candidate = await hostedProviderFromContentRecords(
+    (await workspace.snapshot("content")).records,
+    baseline.providerId,
   );
-  assert.equal(
-    (await call("/publish/apply", { digest: review.digest })).status,
-    "already-applied",
-  );
+  const order = baseline.models.map((model) => model.id);
+  candidate.models.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const { digest, ...body } = review;
+  assert.equal(hash(body), digest);
+  assert.equal(review.target.headVersion, before.version);
+  assert.equal(hash(before.baselineProviders), review.target.baseline.contentDigest);
+  assert.equal(hash([candidate]), review.next.baseline.contentDigest);
+  assert.deepEqual(review.entries[0].fields, ["legal-pages-title"]);
+  const changed = candidate.entries.find((record) => record.id === policy.id);
+  assert.deepEqual(changed.values, {
+    ...policy.values,
+    "legal-pages-title": "Synthetic review",
+  });
+  assert.deepEqual(await call("/publish/plan", {}), review);
+  const applied = await call("/publish/apply", { digest });
+  assert.equal(applied.status, "applied");
+  assert.equal(applied.digest, digest);
+  assert.deepEqual(applied.plan, review);
+  const after = await storage.readHead();
+  assert.notEqual(after.version, before.version);
+  assert.deepEqual(after.baselineProviders, [candidate]);
+  const replay = await call("/publish/apply", { digest });
+  assert.equal(replay.status, "already-applied");
+  assert.equal(replay.digest, digest);
+  assert.equal((await storage.readHead()).version, after.version);
+  await mkdir("test-results/publication", { recursive: true });
+  await writeFile("test-results/publication/candidate.json", JSON.stringify({
+    review,
+    before: before.baselineProviders,
+    candidate: [candidate],
+    after: after.baselineProviders,
+    result: { version: after.version, status: applied.status, retry: replay.status },
+  }, null, 2));
+  console.log("Synthetic candidate and receipt verified", digest);
   assert.ok((await (await app.read(path)).text()).includes("Synthetic review"));
   console.log("login, save, conflict, preview, publish and receipt ok");
   for (const pin of seed.pins) {

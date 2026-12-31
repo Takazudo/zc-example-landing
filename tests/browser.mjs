@@ -5,6 +5,7 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { runtime, origin, visitor, email, temp } from "./runtime.mjs";
 
+import { readyImages, routeImages } from "./images.mjs";
 import seed from "../seed-manifest.json" with { type: "json" };
 
 const reference = process.env.LANDING_REFERENCE_DIST || "dist-site";
@@ -189,6 +190,7 @@ try {
         .storageState({ path: undefined })
         .then((state) => (globalThis.session = state.cookies));
     } else await context.addCookies(globalThis.session);
+    const served = await routeImages(context, app);
     for (const path of [
       "/team",
       "/content",
@@ -219,20 +221,23 @@ try {
           .first()
           .waitFor({ state: "attached", timeout: 30000 });
       }
-      console.log(
-        width,
-        path,
-        (await page.locator("body").innerText()).slice(0, 145),
-      );
-      await page.screenshot({
-        path:
-          output +
-          "/" +
-          width +
-          "-admin-" +
-          path.slice(1).replaceAll("/", "_") +
-          ".png",
-      });
+      const isEditor = ["/assets", "/content", "/composer"].includes(path);
+      for (const colorScheme of isEditor ? ["dark", "light"] : ["light"]) {
+        await page.emulateMedia({ colorScheme });
+        if (isEditor)
+          await page.locator(`html[data-theme="${colorScheme}"]`).waitFor();
+        const images = await readyImages(page, served, {
+          library: path === "/assets",
+          preview: width === 1440 && ["/composer", "/content"].includes(path),
+        });
+        const file = output + "/" + width + "-admin-" +
+          path.slice(1).replaceAll("/", "_") + (colorScheme === "dark" ? "-dark" : "");
+        await page.screenshot({ path: file + ".png" });
+        await writeFile(file + ".json", JSON.stringify({
+          revision, width, height, locale, path, colorScheme, images,
+        }, null, 2));
+        console.log(width, path, colorScheme, images.length, "images decoded");
+      }
       await page.keyboard.press("Tab");
       assert.ok(
         await page.evaluate(() => document.activeElement !== document.body),

@@ -3,6 +3,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { runtime, origin, temp, login } from "./runtime.mjs";
 
+import { readyImages, routeImages } from "./images.mjs";
+
+const receipts = new WeakMap();
 const output = "test-results/editor";
 await mkdir(output, { recursive: true });
 
@@ -22,6 +25,9 @@ const open = async (page, path) => {
 };
 const capture = async (page, state) => {
   const name = page.viewportSize().width + "-" + state;
+  const images = await readyImages(page, receipts.get(page), {
+    preview: state.startsWith("preview-"),
+  });
   await page.screenshot({ path: output + "/" + name + ".png" });
   const measured = await page.evaluate(() => ({
     viewport: [innerWidth, innerHeight],
@@ -60,7 +66,7 @@ const capture = async (page, state) => {
   }));
   await writeFile(
     output + "/" + name + ".json",
-    JSON.stringify(measured, null, 2),
+    JSON.stringify({ ...measured, images }, null, 2),
   );
   expect(measured.overflow).toBe(0);
   console.log(
@@ -117,9 +123,21 @@ async function exercise(width) {
           body: Buffer.from(await res.arrayBuffer()),
         });
       });
+      receipts.set(p, await routeImages(ctx, app));
       return p;
     };
     page = await make(cookie);
+    await open(page, "/content");
+    await page.getByText("Feature cards", {exact:true}).first().waitFor();
+    if (width === 390)
+      await page.getByRole("button", { name: "Open preview" }).click();
+    for (const colorScheme of ["dark", "light"]) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await capture(page, "preview-" + colorScheme);
+    }
+    if (width === 390)
+      await page.getByRole("button", { name: "Back to CMS" }).click();
     await open(page, detail);
     await title(page).waitFor();
     await title(page).fill("");

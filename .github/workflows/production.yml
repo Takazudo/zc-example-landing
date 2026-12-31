@@ -65,6 +65,7 @@ jobs:
           path: |
             test-results/browser/
             test-results/editor/
+            test-results/publication/candidate.json
           if-no-files-found: error
           retention-days: 5
       - run: pnpm cf:check
