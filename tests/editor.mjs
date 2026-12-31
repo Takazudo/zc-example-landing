@@ -34,6 +34,14 @@ const capture = async (page, state) => {
       timeout: 10000,
     });
   }
+  // On desktop the replacement iframe may lag behind the placement notice.
+  if (page.viewportSize().width === 1440 &&
+      ["empty-title", "long-title", "saved"].includes(state)) {
+    const heading = page.frameLocator(".cms-sheet iframe").locator("h1");
+    await expect(heading).toHaveText((await title(page).inputValue()) || "〈Title〉", {
+      timeout: 10000,
+    });
+  }
   if (state === "new") {
     await expect(page.locator(".cms-edit-notes")).toContainText(
       "It shows on the site once its required fields are filled in.",
