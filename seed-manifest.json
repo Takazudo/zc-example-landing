@@ -1,0 +1,95 @@
+{
+  "site": "https://zc-example-landing.zudolab.dev",
+  "project": "439326a5f1287632737f77b56aaebd1b4c06014db6bff5ed7890975d1a51be7b",
+  "catalog": "db081ba9a342758be3934a9a4d3251968b6390b6e1ea9c5b045bae07525d5462",
+  "pins": [
+    {
+      "providerId": "asset-files",
+      "assetId": "assets-465686d0-7f71-43d2-ae46-d8e56a175a30",
+      "versionId": "c768e0e2a3fdac6b0cf4b4e748001788267ae5274268090e8857f7fe4ebae8e5",
+      "checksum": "c768e0e2a3fdac6b0cf4b4e748001788267ae5274268090e8857f7fe4ebae8e5",
+      "url": "/uploaded-assets/sha256-c768e0e2a3fdac6b0cf4b4e748001788267ae5274268090e8857f7fe4ebae8e5.webp",
+      "label": "land-hero-app.webp",
+      "fileName": "land-hero-app.webp",
+      "byteLength": 13670,
+      "mimeType": "image/webp",
+      "metadataRevision": 1,
+      "headVersionId": "c768e0e2a3fdac6b0cf4b4e748001788267ae5274268090e8857f7fe4ebae8e5"
+    },
+    {
+      "providerId": "asset-files",
+      "assetId": "assets-55d857f5-fce8-4c86-827e-1de0a811a209",
+      "versionId": "3d14f5776cfe51fba69be2272d231a7157d59bbf6feded2562714e2c8224a3ea",
+      "checksum": "3d14f5776cfe51fba69be2272d231a7157d59bbf6feded2562714e2c8224a3ea",
+      "url": "/uploaded-assets/sha256-3d14f5776cfe51fba69be2272d231a7157d59bbf6feded2562714e2c8224a3ea.webp",
+      "label": "land-team.webp",
+      "fileName": "land-team.webp",
+      "byteLength": 11996,
+      "mimeType": "image/webp",
+      "metadataRevision": 1,
+      "headVersionId": "3d14f5776cfe51fba69be2272d231a7157d59bbf6feded2562714e2c8224a3ea"
+    },
+    {
+      "providerId": "asset-files",
+      "assetId": "assets-97c31942-4c4e-4da3-a8d0-c7b0777b29fb",
+      "versionId": "1a3fa67e5906b6100b84c3e676a974f322f71998e4d10f49d71875d85b49cd4d",
+      "checksum": "1a3fa67e5906b6100b84c3e676a974f322f71998e4d10f49d71875d85b49cd4d",
+      "url": "/uploaded-assets/sha256-1a3fa67e5906b6100b84c3e676a974f322f71998e4d10f49d71875d85b49cd4d.webp",
+      "label": "avatar-jonah.webp",
+      "fileName": "avatar-jonah.webp",
+      "byteLength": 6436,
+      "mimeType": "image/webp",
+      "metadataRevision": 1,
+      "headVersionId": "1a3fa67e5906b6100b84c3e676a974f322f71998e4d10f49d71875d85b49cd4d"
+    },
+    {
+      "providerId": "asset-files",
+      "assetId": "assets-c0782606-10cc-42f1-a223-ff461548f313",
+      "versionId": "3084fdd4ef8a8ae6c597bc624da1129a3125d363f2614e49b73e16d0f9a39b7f",
+      "checksum": "3084fdd4ef8a8ae6c597bc624da1129a3125d363f2614e49b73e16d0f9a39b7f",
+      "url": "/uploaded-assets/sha256-3084fdd4ef8a8ae6c597bc624da1129a3125d363f2614e49b73e16d0f9a39b7f.webp",
+      "label": "land-workflow.webp",
+      "fileName": "land-workflow.webp",
+      "byteLength": 10194,
+      "mimeType": "image/webp",
+      "metadataRevision": 1,
+      "headVersionId": "3084fdd4ef8a8ae6c597bc624da1129a3125d363f2614e49b73e16d0f9a39b7f"
+    },
+    {
+      "providerId": "asset-files",
+      "assetId": "assets-dc0233ae-9bc8-4a34-b641-e29785e46143",
+      "versionId": "bba65fd12a25f14473a49388d58aa4561926b6804a4a4191060514837fb1bfeb",
+      "checksum": "bba65fd12a25f14473a49388d58aa4561926b6804a4a4191060514837fb1bfeb",
+      "url": "/uploaded-assets/sha256-bba65fd12a25f14473a49388d58aa4561926b6804a4a4191060514837fb1bfeb.webp",
+      "label": "avatar-mara.webp",
+      "fileName": "avatar-mara.webp",
+      "byteLength": 3626,
+      "mimeType": "image/webp",
+      "metadataRevision": 1,
+      "headVersionId": "bba65fd12a25f14473a49388d58aa4561926b6804a4a4191060514837fb1bfeb"
+    },
+    {
+      "providerId": "asset-files",
+      "assetId": "assets-ecb0692c-6286-4cd7-814b-f78f201357c4",
+      "versionId": "4555da8f6f14393f510781a8da54f586110d4d1e96bd7c1c2912e0846e1af64e",
+      "checksum": "4555da8f6f14393f510781a8da54f586110d4d1e96bd7c1c2912e0846e1af64e",
+      "url": "/uploaded-assets/sha256-4555da8f6f14393f510781a8da54f586110d4d1e96bd7c1c2912e0846e1af64e.webp",
+      "label": "avatar-priya.webp",
+      "fileName": "avatar-priya.webp",
+      "byteLength": 4346,
+      "mimeType": "image/webp",
+      "metadataRevision": 1,
+      "headVersionId": "4555da8f6f14393f510781a8da54f586110d4d1e96bd7c1c2912e0846e1af64e"
+    }
+  ],
+  "paths": [
+    "/",
+    "/about",
+    "/features",
+    "/pricing",
+    "/privacy",
+    "/terms"
+  ],
+  "contentDigest": "cf5859c594492f61efee58926389f131179b1cb07222944ee45084a67ee5889e",
+  "sha256": "415f87b5195d3ac6a8496fdbf03171c108bc320bf3e3edbcd35e6b0b9eefab66"
+}
