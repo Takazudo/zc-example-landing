@@ -139,10 +139,10 @@ async function exercise(width) {
   try {
     await app.setup();
     const cookie = await login(app);
-    const make = async (cookie) => {
+    const make = async (cookie, locale = width === 390 ? "ja" : "en") => {
       const ctx = await browser.newContext({
         viewport: { width, height: width === 390 ? 844 : 900 },
-        locale: width === 390 ? "ja" : "en",
+        locale,
         colorScheme: "light",
       });
       await ctx.addCookies([
@@ -181,6 +181,56 @@ async function exercise(width) {
       receipts.set(p, await routeImages(ctx, app));
       return p;
     };
+    // Hold one real editor chunk while observing startup. Fail that request
+    // once and recover through the editor's own retry control.
+    for (const locale of ["ja-JP", "en-US"]) {
+      const probe = await make(cookie, locale);
+      const ja = locale === "ja-JP";
+      const lang = ja ? "ja" : "en";
+      const name = output + "/" + width + "-" + lang;
+      const chunk = Promise.withResolvers();
+      await probe.route("**/assets/App-*.js", async route => {
+        await chunk.promise;
+        await route.abort("failed");
+      }, { times: 1 });
+      const opening = probe.locator(".cms-opening h1");
+      const loading = ja ? "プロジェクトを開いています…" : "Opening the project…";
+      try {
+        await probe.goto(origin + "/content", { waitUntil: "commit" });
+        await expect(probe.locator("html")).toHaveAttribute("lang", lang);
+        await expect(opening).toHaveText(loading);
+      } finally {
+        chunk.resolve();
+      }
+      const failure = ja ? "エディターを開けませんでした" : "The editor could not be opened";
+      const retry = ja ? "再試行" : "Try again";
+      await expect(opening).toHaveText(failure);
+      const button = probe.getByRole("button", { name: retry, exact: true });
+      await expect(button).toBeVisible();
+      await probe.screenshot({ path: name + "-retry.png" });
+      await button.click();
+      await probe.getByText("Feature cards", { exact: true }).filter({ visible: true }).first().waitFor();
+      await open(probe, detail);
+      await title(probe).waitFor();
+      await expect(probe.locator("html")).toHaveAttribute("lang", lang);
+      await expect(probe.getByRole("toolbar", { name: "Format Markdown" })
+        .getByRole("button", { name: "Bold", exact: true })).toBeEnabled();
+      if (width === 1440) {
+        await expect(probe.frameLocator(".cms-sheet iframe").locator("h1"))
+          .toHaveText(await title(probe).inputValue(), { timeout: 10000 });
+      }
+      const submit = probe.locator(".cms-save-bar button[type=submit]");
+      await expect(submit).toBeVisible();
+      const saveLabel = (await submit.innerText()).trim();
+      const localizedSave = saveLabel === (ja ? "下書きを保存" : "Save draft");
+      const observed = { width, locale, lang, loading, failure, retry, saveLabel, localizedSave };
+      console.log("Editor locale", JSON.stringify(observed));
+      if (!localizedSave)
+        console.warn("::warning::Hosted editor " + locale + " save label is still " + saveLabel);
+      await writeFile(name + "-locale.json", JSON.stringify(observed, null, 2));
+      await probe.screenshot({ path: name + "-loaded.png" });
+      await probe.context().close();
+    }
     page = await make(cookie);
     await open(page, "/content");
     await page.getByText("Feature cards", {exact:true}).filter({ visible: true }).first().waitFor();
