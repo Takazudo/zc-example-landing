@@ -1,0 +1,264 @@
+{
+  "id": "home",
+  "createdAt": "2026-09-12T00:00:00.000Z",
+  "updatedAt": "2026-09-12T00:00:00.000Z",
+  "document": {
+    "binding": {
+      "outletId": "site-frame-outlet",
+      "sourceRecordId": "site-frame"
+    },
+    "id": "home",
+    "name": "Home",
+    "root": [
+      {
+        "componentId": "land.hero",
+        "componentVersion": 1,
+        "id": "home-hero",
+        "props": {
+          "primaryHref": "#signup",
+          "secondaryHref": "/pricing"
+        },
+        "slots": {}
+      },
+      {
+        "componentId": "land.logo-strip",
+        "componentVersion": 1,
+        "id": "home-logos",
+        "props": {
+          "count": 6
+        },
+        "slots": {}
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-land-section-1",
+        "props": {
+          "anchor": "features",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "home-views-heading",
+              "props": {
+                "align": "center",
+                "as": "h2",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            },
+            {
+              "componentId": "land.feature-grid",
+              "componentVersion": 1,
+              "id": "home-features",
+              "props": {
+                "columns": "3"
+              },
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-land-section-2",
+        "props": {
+          "anchor": "how",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "home-setup-heading",
+              "props": {
+                "align": "center",
+                "as": "h2",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            },
+            {
+              "componentId": "land.steps-row",
+              "componentVersion": 1,
+              "id": "home-steps",
+              "props": {},
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-land-section-3",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.image",
+              "componentVersion": 1,
+              "id": "home-workflow",
+              "props": {
+                "aspect": "16/10"
+              },
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-pricing",
+        "props": {
+          "anchor": "pricing",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "home-pricing-heading",
+              "props": {
+                "align": "center",
+                "as": "h2",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-land-section-4",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.stats",
+              "componentVersion": 1,
+              "id": "home-stats",
+              "props": {},
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-land-section-5",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "home-customers-heading",
+              "props": {
+                "align": "center",
+                "as": "h2",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            },
+            {
+              "componentId": "land.testimonials",
+              "componentVersion": 1,
+              "id": "home-testimonials",
+              "props": {},
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.stack",
+        "componentVersion": 1,
+        "id": "home-call",
+        "props": {
+          "align": "start",
+          "gap": "md"
+        },
+        "slots": {}
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-land-section-6",
+        "props": {
+          "anchor": "faq",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "home-questions-heading",
+              "props": {
+                "align": "center",
+                "as": "h2",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            },
+            {
+              "componentId": "land.faq-accordion",
+              "componentVersion": 1,
+              "id": "home-faq",
+              "props": {
+                "allowMultiple": false
+              },
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "home-land-section-7",
+        "props": {
+          "anchor": "signup",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.signup-form",
+              "componentVersion": 1,
+              "id": "home-signup",
+              "props": {},
+              "slots": {}
+            }
+          ]
+        }
+      }
+    ],
+    "schemaVersion": 2
+  }
+}

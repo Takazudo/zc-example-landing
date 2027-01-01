@@ -1,0 +1,153 @@
+{
+  "createdAt": "2026-09-12T00:00:00.000Z",
+  "document": {
+    "id": "demo-landing-sitemap",
+    "name": "Demo Landing sitemap",
+    "navigation": {
+      "footer": [
+        {
+          "destination": {
+            "kind": "route",
+            "nodeId": "features-node"
+          },
+          "id": "nav-features-node",
+          "label": "Features",
+          "visible": true
+        },
+        {
+          "destination": {
+            "kind": "route",
+            "nodeId": "pricing-node"
+          },
+          "id": "nav-pricing-node",
+          "label": "Pricing",
+          "visible": true
+        },
+        {
+          "destination": {
+            "kind": "route",
+            "nodeId": "about-node"
+          },
+          "id": "nav-about-node",
+          "label": "About",
+          "visible": true
+        }
+      ],
+      "primary": [
+        {
+          "destination": {
+            "kind": "route",
+            "nodeId": "features-node"
+          },
+          "id": "nav-features-node",
+          "label": "Features",
+          "visible": true
+        },
+        {
+          "destination": {
+            "kind": "route",
+            "nodeId": "pricing-node"
+          },
+          "id": "nav-pricing-node",
+          "label": "Pricing",
+          "visible": true
+        },
+        {
+          "destination": {
+            "kind": "route",
+            "nodeId": "about-node"
+          },
+          "id": "nav-about-node",
+          "label": "About",
+          "visible": true
+        }
+      ]
+    },
+    "root": [
+      {
+        "children": [
+          {
+            "children": [],
+            "id": "features-node",
+            "slug": "features",
+            "source": {
+              "kind": "mapping",
+              "ref": {
+                "providerId": "mapping-filesystem",
+                "recordId": "features"
+              },
+              "route": {
+                "kind": "single"
+              }
+            },
+            "title": "Features"
+          },
+          {
+            "children": [],
+            "id": "pricing-node",
+            "slug": "pricing",
+            "source": {
+              "kind": "mapping",
+              "ref": {
+                "providerId": "mapping-filesystem",
+                "recordId": "pricing"
+              },
+              "route": {
+                "kind": "single"
+              }
+            },
+            "title": "Pricing"
+          },
+          {
+            "children": [],
+            "id": "about-node",
+            "slug": "about",
+            "source": {
+              "kind": "mapping",
+              "ref": {
+                "providerId": "mapping-filesystem",
+                "recordId": "about-page"
+              },
+              "route": {
+                "kind": "single"
+              }
+            },
+            "title": "About"
+          },
+          {
+            "children": [],
+            "id": "legal-node",
+            "source": {
+              "kind": "mapping",
+              "ref": {
+                "providerId": "mapping-filesystem",
+                "recordId": "legal-page"
+              },
+              "route": {
+                "fieldId": "legal-pages-slug",
+                "kind": "entry-field",
+                "titleFieldId": "legal-pages-title"
+              }
+            },
+            "title": "Legal"
+          }
+        ],
+        "id": "home-node",
+        "source": {
+          "kind": "mapping",
+          "ref": {
+            "providerId": "mapping-filesystem",
+            "recordId": "home"
+          },
+          "route": {
+            "kind": "single"
+          }
+        },
+        "title": "Home"
+      }
+    ],
+    "schemaVersion": 3
+  },
+  "id": "demo-landing-sitemap",
+  "updatedAt": "2026-09-12T00:00:00.000Z"
+}

@@ -1,0 +1,116 @@
+{
+  "id": "features",
+  "createdAt": "2026-09-12T00:00:00.000Z",
+  "updatedAt": "2026-09-12T00:00:00.000Z",
+  "document": {
+    "binding": {
+      "outletId": "site-frame-outlet",
+      "sourceRecordId": "site-frame"
+    },
+    "id": "features",
+    "name": "Features",
+    "root": [
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "features-land-section-1",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "features-heading",
+              "props": {
+                "align": "center",
+                "as": "h1",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            },
+            {
+              "componentId": "land.feature-grid",
+              "componentVersion": 1,
+              "id": "features-grid",
+              "props": {
+                "columns": "3"
+              },
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "features-land-section-2",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.split",
+              "componentVersion": 1,
+              "id": "features-land-split-3",
+              "props": {
+                "ratio": "1/1",
+                "reverse": false
+              },
+              "slots": {
+                "copy": [
+                  {
+                    "componentId": "land.section-heading",
+                    "componentVersion": 1,
+                    "id": "features-views-heading",
+                    "props": {
+                      "align": "start",
+                      "as": "h2",
+                      "eyebrow": "",
+                      "intro": ""
+                    },
+                    "slots": {}
+                  },
+                  {
+                    "componentId": "land.prose",
+                    "componentVersion": 1,
+                    "id": "features-views-body",
+                    "props": {},
+                    "slots": {}
+                  }
+                ],
+                "media": [
+                  {
+                    "componentId": "land.image",
+                    "componentVersion": 1,
+                    "id": "features-views-image",
+                    "props": {
+                      "aspect": "16/10"
+                    },
+                    "slots": {}
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.stack",
+        "componentVersion": 1,
+        "id": "features-call",
+        "props": {
+          "align": "start",
+          "gap": "md"
+        },
+        "slots": {}
+      }
+    ],
+    "schemaVersion": 2
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "pricing",
+  "createdAt": "2026-09-12T00:00:00.000Z",
+  "updatedAt": "2026-09-12T00:00:00.000Z",
+  "document": {
+    "binding": {
+      "outletId": "site-frame-outlet",
+      "sourceRecordId": "site-frame"
+    },
+    "id": "pricing",
+    "name": "Pricing",
+    "root": [
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "pricing-plans",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "pricing-heading",
+              "props": {
+                "align": "center",
+                "as": "h1",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "pricing-land-section-1",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.comparison-note",
+              "componentVersion": 1,
+              "id": "pricing-note",
+              "props": {},
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.section",
+        "componentVersion": 1,
+        "id": "pricing-land-section-2",
+        "props": {
+          "anchor": "",
+          "band": false
+        },
+        "slots": {
+          "content": [
+            {
+              "componentId": "land.section-heading",
+              "componentVersion": 1,
+              "id": "pricing-questions-heading",
+              "props": {
+                "align": "center",
+                "as": "h2",
+                "eyebrow": "",
+                "intro": ""
+              },
+              "slots": {}
+            },
+            {
+              "componentId": "land.faq-accordion",
+              "componentVersion": 1,
+              "id": "pricing-faq",
+              "props": {
+                "allowMultiple": false
+              },
+              "slots": {}
+            }
+          ]
+        }
+      },
+      {
+        "componentId": "land.stack",
+        "componentVersion": 1,
+        "id": "pricing-call",
+        "props": {
+          "align": "start",
+          "gap": "md"
+        },
+        "slots": {}
+      }
+    ],
+    "schemaVersion": 2
+  }
+}
