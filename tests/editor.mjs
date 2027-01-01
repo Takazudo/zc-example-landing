@@ -181,18 +181,21 @@ async function exercise(width) {
       receipts.set(p, await routeImages(ctx, app));
       return p;
     };
-    // Hold one real editor chunk while observing startup. Fail that request
-    // once and recover through the editor's own retry control.
+    // Preload and import can request the same chunk independently. Keep it
+    // unavailable until the error is visible, then retry with the real app.
     for (const locale of ["ja-JP", "en-US"]) {
       const probe = await make(cookie, locale);
       const ja = locale === "ja-JP";
       const lang = ja ? "ja" : "en";
       const name = output + "/" + width + "-" + lang;
       const chunk = Promise.withResolvers();
-      await probe.route("**/assets/App-*.js", async route => {
+      const appChunk = "**/assets/App-*.js";
+      let blocked = 0;
+      await probe.route(appChunk, async route => {
+        blocked++;
         await chunk.promise;
         await route.abort("failed");
-      }, { times: 1 });
+      });
       const opening = probe.locator(".cms-opening h1");
       const loading = ja ? "プロジェクトを開いています…" : "Opening the project…";
       try {
@@ -207,6 +210,8 @@ async function exercise(width) {
       await expect(opening).toHaveText(failure);
       const button = probe.getByRole("button", { name: retry, exact: true });
       await expect(button).toBeVisible();
+      expect(blocked).toBeGreaterThan(0);
+      await probe.unroute(appChunk);
       await probe.screenshot({ path: name + "-retry.png" });
       await button.click();
       await probe.getByText("Feature cards", { exact: true }).filter({ visible: true }).first().waitFor();
@@ -223,7 +228,7 @@ async function exercise(width) {
       await expect(submit).toBeVisible();
       const saveLabel = (await submit.innerText()).trim();
       const localizedSave = saveLabel === (ja ? "下書きを保存" : "Save draft");
-      const observed = { width, locale, lang, loading, failure, retry, saveLabel, localizedSave };
+      const observed = { width, locale, lang, loading, failure, retry, blocked, saveLabel, localizedSave };
       console.log("Editor locale", JSON.stringify(observed));
       if (!localizedSave)
         console.warn("::warning::Hosted editor " + locale + " save label is still " + saveLabel);
