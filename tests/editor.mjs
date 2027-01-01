@@ -18,13 +18,18 @@ const detail =
   "/content?provider=content-filesystem&model=legal-pages&entry=legal-privacy";
 const title = (page) =>
   page.getByRole("textbox", { name: "Title", exact: true });
+const languages = new WeakMap();
 const save = (page) =>
-  page.getByRole("button", { name: "Save draft", exact: true });
+  page.getByRole("button", { name: languages.get(page) === "ja" ? "下書きを保存" : "Save draft", exact: true });
 const open = async (page, path) => {
   await page.goto(origin + path, { waitUntil: "domcontentloaded" });
 };
 const capture = async (page, state) => {
-  const name = page.viewportSize().width + "-" + state;
+  const lang = languages.get(page);
+  const ja = lang === "ja";
+  const width = page.viewportSize().width;
+  const suffix = (width === 390) === ja ? "" : "-" + lang;
+  const name = width + "-" + state + suffix;
   // The placement message comes from a later preview update. A required
   // field warning alone can still belong to the preceding edit.
   if (state === "empty-title" || state === "long-title") {
@@ -53,16 +58,16 @@ const capture = async (page, state) => {
     await expect(toolbar.getByRole("button", { name: "Bold", exact: true })).toBeEnabled();
   }
   if (state === "saved") {
-    await expect(page.locator(".cms-save-hint")).toHaveText("Draft saved");
-    await expect(page.locator(".cms-toast")).toHaveText("Draft saved");
+    await expect(page.locator(".cms-save-hint")).toHaveText(ja ? "下書き保存済み" : "Draft saved");
+    await expect(page.locator(".cms-toast")).toHaveText(ja ? "下書きを保存しました" : "Draft saved");
   }
   if (state === "drafts") {
     // The preceding confirmation is transient even behind the dialog.
     await expect(page.locator(".cms-toast")).toBeEmpty({ timeout: 5000 });
   }
   if (state === "review") {
-    const review = page.getByRole("dialog", { name: "Publish", exact: true });
-    await expect(review.getByText("1 entry changes in the published content.", { exact: true })).toBeVisible();
+    const review = page.getByRole("dialog", { name: ja ? "公開" : "Publish", exact: true });
+    await expect(review.getByText(ja ? "公開すると、1件のエントリーに変更が反映されます。" : "1 entry changes in the published content.", { exact: true })).toBeVisible();
   }
   const images = await readyImages(page, receipts.get(page), {
     preview: state.startsWith("preview-"),
@@ -133,13 +138,17 @@ const capture = async (page, state) => {
     })),
   );
 };
-async function exercise(width) {
+async function exercise(width, lang) {
+  const ja = lang === "ja";
+  const locale = ja ? "ja-JP" : "en-US";
+  const applied = [];
+  let reviewed;
   const app = await runtime(await temp());
   let page;
   try {
     await app.setup();
     const cookie = await login(app);
-    const make = async (cookie, locale = width === 390 ? "ja" : "en") => {
+    const make = async (cookie) => {
       const ctx = await browser.newContext({
         viewport: { width, height: width === 390 ? 844 : 900 },
         locale,
@@ -169,6 +178,10 @@ async function exercise(width) {
           headers,
           body: req.postDataBuffer() ?? undefined,
         });
+        if (url.pathname.endsWith("/publish/plan"))
+          reviewed = (await res.clone().json()).digest;
+        if (url.pathname.endsWith("/publish/apply"))
+          applied.push(req.postDataJSON().digest);
         const out = Object.fromEntries(res.headers);
         delete out["content-length"];
         delete out["content-encoding"];
@@ -178,15 +191,14 @@ async function exercise(width) {
           body: Buffer.from(await res.arrayBuffer()),
         });
       });
+      languages.set(p, lang);
       receipts.set(p, await routeImages(ctx, app));
       return p;
     };
     // Preload and import can request the same chunk independently. Keep it
     // unavailable until the error is visible, then retry with the real app.
-    for (const locale of ["ja-JP", "en-US"]) {
-      const probe = await make(cookie, locale);
-      const ja = locale === "ja-JP";
-      const lang = ja ? "ja" : "en";
+    {
+      const probe = await make(cookie);
       const name = output + "/" + width + "-" + lang;
       const chunk = Promise.withResolvers();
       const appChunk = "**/assets/App-*.js";
@@ -230,8 +242,7 @@ async function exercise(width) {
       const localizedSave = saveLabel === (ja ? "下書きを保存" : "Save draft");
       const observed = { width, locale, lang, loading, failure, retry, blocked, saveLabel, localizedSave };
       console.log("Editor locale", JSON.stringify(observed));
-      if (!localizedSave)
-        console.warn("::warning::Hosted editor " + locale + " save label is still " + saveLabel);
+      expect(localizedSave).toBe(true);
       await writeFile(name + "-locale.json", JSON.stringify(observed, null, 2));
       await probe.screenshot({ path: name + "-loaded.png" });
       await probe.context().close();
@@ -255,13 +266,13 @@ async function exercise(width) {
     await title(page).fill("A long title for the next policy ".repeat(10));
     await capture(page, "long-title");
     await title(page).fill("A local draft for review");
+    await expect(page.locator(".cms-save-hint")).toHaveText(ja ? "未保存" : "Unsaved");
     await save(page).click();
-    await page.getByText("Draft saved", { exact: true }).first().waitFor();
     await capture(page, "saved");
     if (width === 390)
-      await page.getByRole("button", { name: "Open navigation" }).click();
-    await page.getByRole("button", { name: /^Drafts/ }).click();
-    const publish = page.getByRole("button", { name: "Publish…" });
+      await page.getByRole("button", { name: ja ? "ナビゲーションを開く" : "Open navigation" }).click();
+    await page.getByRole("button", { name: ja ? /^下書き 1$/ : /^Drafts 1$/ }).click();
+    const publish = page.getByRole("button", { name: ja ? "公開…" : "Publish…" });
     if (width === 390) {
       // The native modal is above the narrow drawer's inert main region.
       await expect(publish).toBeVisible();
@@ -276,23 +287,46 @@ async function exercise(width) {
       await capture(page, "drafts");
       await publish.click();
     }
-    const review = page.getByRole("dialog", { name: "Publish", exact: true });
+    const review = page.getByRole("dialog", { name: ja ? "公開" : "Publish", exact: true });
     await expect(
-      review.getByRole("button", { name: "Publish", exact: true }),
+      review.getByRole("button", { name: ja ? "公開" : "Publish", exact: true }),
     ).toBeEnabled({ timeout: 15000 });
     await capture(page, "review");
-    await page.keyboard.press("Escape");
-    const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+    expect(applied).toEqual([]);
+    const approved = reviewed;
+    expect(approved).toMatch(/^[a-f0-9]{64}$/);
+    const confirm = review.getByRole("button", { name: ja ? "公開" : "Publish", exact: true });
+    await confirm.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".cms-toast")).toHaveText(ja ? "CMS に公開しました" : "Published to the CMS");
+    expect(applied).toEqual([approved]);
+    expect(await (await app.read("/privacy")).text()).toContain("A local draft for review");
+    await open(page, detail);
+    await title(page).waitFor();
+    const collapse = page.getByRole("button", { name: ja ? "サイドバーを閉じる" : "Collapse sidebar" });
     if (width === 390 && (await collapse.isVisible())) await collapse.click();
     await title(page).fill("Unsaved in the first browser");
     const other = await make(cookie);
     await open(other, detail);
     await title(other).fill("Saved in the second browser");
     await save(other).click();
-    await other.getByText("Draft saved", { exact: true }).first().waitFor();
+    await expect(other.locator(".cms-toast")).toHaveText(ja ? "下書きを保存しました" : "Draft saved");
     await save(page).click();
-    await page.getByRole("dialog", { name: "Changed in two places" }).waitFor();
+    const conflict = page.getByRole("dialog", { name: ja ? "同じ項目が別の場所でも変更されました" : "Changed in two places" });
+    await expect(conflict.getByText(ja ? "自分の入力内容" : "Your text", { exact: true })).toBeVisible();
+    await expect(conflict.getByText(ja ? "別の場所で保存された内容" : "Saved elsewhere", { exact: true })).toBeVisible();
     await capture(page, "conflict");
+    const historyLabel = ja ? "履歴" : "History";
+    await other.getByRole("button", { name: historyLabel, exact: true }).click();
+    const history = other.getByRole("dialog", { name: historyLabel });
+    const compare = history.getByRole("button", { name: ja ? /^第[0-9]+版と比較$/ : /^Compare version [0-9]+$/ }).first();
+    await compare.click();
+    await expect(history.locator(".cms-diff")).toContainText("A local draft for review");
+    await expect(history.locator(".cms-diff")).toContainText("Saved in the second browser");
+    await expect(history.getByRole("button", { name: ja ? /^第[0-9]+版を復元$/ : /^Restore version [0-9]+$/ }).first()).toBeEnabled();
+    await capture(other, "history");
+    expect(applied).toEqual([approved]);
+    console.log("Editor actions", width, lang, "save / publish once / conflict / history compared");
     await open(other, "/content?provider=content-filesystem&model=legal-pages");
     await other.getByRole("button", { name: /^Add entry/ }).click();
     await title(other).waitFor();
@@ -335,7 +369,8 @@ async function exercise(width) {
   }
 }
 try {
-  for (const width of [390, 1440]) await exercise(width);
+  for (const width of [390, 1440])
+    for (const lang of ["ja", "en"]) await exercise(width, lang);
 } finally {
   await browser.close();
 }

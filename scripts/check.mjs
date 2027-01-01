@@ -5,7 +5,7 @@ const read = (p) => readFileSync(p, "utf8");
 const pkg = JSON.parse(read("package.json"));
 assert.equal(process.versions.node, pkg.engines.node);
 const git = "git+https://github.com/Takazudo/zudo-composer.git#";
-const tool = "ad333037117c5352ceb56763edb7aa289834ffcb";
+const tool = "c3cbf3f0ae0d09044df189dea6bb4b2850509e56";
 const contract = "c0b452da075b66757c60bd0d721a47062d4354d0";
 assert.equal(pkg.devDependencies["zudo-composer"], git + tool);
 assert.equal(

@@ -4,4 +4,4 @@ allowBuilds:
   esbuild: true
   workerd: true
   "@zudo-composer/component-contract@https://codeload.github.com/Takazudo/zudo-composer/tar.gz/c0b452da075b66757c60bd0d721a47062d4354d0": true
-  "zudo-composer@https://codeload.github.com/Takazudo/zudo-composer/tar.gz/ad333037117c5352ceb56763edb7aa289834ffcb": true
+  "zudo-composer@https://codeload.github.com/Takazudo/zudo-composer/tar.gz/c3cbf3f0ae0d09044df189dea6bb4b2850509e56": true
