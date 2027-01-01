@@ -1,0 +1,52 @@
+{
+  "id": "site-frame",
+  "createdAt": "2026-09-12T00:00:00.000Z",
+  "updatedAt": "2026-09-12T00:00:00.000Z",
+  "document": {
+    "id": "site-frame",
+    "name": "Site frame",
+    "publication": {
+      "kind": "global-template",
+      "outlet": {
+        "id": "site-frame-outlet",
+        "label": "Main content",
+        "target": {
+          "parentId": "frame-main",
+          "slotId": "content"
+        }
+      }
+    },
+    "root": [
+      {
+        "componentId": "land.header",
+        "componentVersion": 1,
+        "id": "frame-header",
+        "props": {
+          "brand": "Orrery",
+          "brandHref": "/"
+        },
+        "slots": {}
+      },
+      {
+        "componentId": "land.container",
+        "componentVersion": 1,
+        "id": "frame-main",
+        "props": {
+          "width": "page"
+        },
+        "slots": {}
+      },
+      {
+        "componentId": "land.stack",
+        "componentVersion": 1,
+        "id": "frame-footer",
+        "props": {
+          "align": "start",
+          "gap": "md"
+        },
+        "slots": {}
+      }
+    ],
+    "schemaVersion": 2
+  }
+}
